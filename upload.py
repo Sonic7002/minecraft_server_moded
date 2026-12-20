@@ -10,7 +10,7 @@ load_dotenv()
 
 # Configuration
 BUCKET = "minecraft-worlds"
-PREFIX = "backups/"
+PREFIX = "backups_moded/"
 MAX_BACKUPS = 5
 
 s3 = boto3.client("s3")

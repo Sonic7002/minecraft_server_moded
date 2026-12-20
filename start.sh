@@ -5,9 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # Configuration
-SERVER_JAR="server.jar"
 MIN_RAM="2G"
 MAX_RAM="6G"
+SERVER_LAUNCHER="run.sh"
 
 # Check dependencies
 command -v java >/dev/null || {
@@ -15,9 +15,10 @@ command -v java >/dev/null || {
     exit 1
 }
 
-# Check server JAR
-[[ -f "$SERVER_JAR" ]] || {
-    echo "Error: $SERVER_JAR not found."
+# Check NeoForge launcher
+[[ -f "$SERVER_LAUNCHER" ]] || {
+    echo "Error: $SERVER_LAUNCHER not found."
+    echo "Run setup.sh first."
     exit 1
 }
 
@@ -28,8 +29,16 @@ chmod -R u+rwX .
 # Accept Minecraft EULA
 echo "eula=true" > eula.txt
 
-echo "Starting Minecraft server..."
+# Configure JVM memory
+cat > user_jvm_args.txt <<EOF
+-Xms${MIN_RAM}
+-Xmx${MAX_RAM}
+EOF
+
+# Make launcher executable
+chmod +x "$SERVER_LAUNCHER"
+
+echo "Starting NeoForge Minecraft server..."
 
 # Start server
-exec java -Xms"$MIN_RAM" -Xmx"$MAX_RAM" \
-    -jar "$SERVER_JAR" nogui --pidFile minecraft.pid
+exec ./"$SERVER_LAUNCHER" nogui
